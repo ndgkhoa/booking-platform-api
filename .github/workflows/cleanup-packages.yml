@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "0 3 * * 1"
   workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "List what would be deleted without deleting"
+        type: boolean
+        default: false
 
 permissions:
   packages: write
@@ -12,9 +17,9 @@ jobs:
   prune-untagged:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/delete-package-versions@v5
+      - uses: dataaxiom/ghcr-cleanup-action@v1
         with:
-          package-name: booking-platform-api
-          package-type: container
-          min-versions-to-keep: 5
-          delete-only-untagged-versions: true
+          package: booking-platform-api
+          delete-untagged: true
+          older-than: 7 days
+          dry-run: ${{ inputs.dry-run || false }}

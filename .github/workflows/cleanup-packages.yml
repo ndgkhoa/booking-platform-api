@@ -10,15 +10,16 @@ on:
         type: boolean
         default: false
 
+permissions:
+  packages: write
+
 jobs:
   prune-untagged:
     runs-on: ubuntu-latest
     steps:
-      - uses: snok/container-retention-policy@v3.1.0
+      - uses: dataaxiom/ghcr-cleanup-action@v1
         with:
-          account: user
-          token: ${{ secrets.GHCR_CLEANUP_TOKEN }}
-          image-names: booking-platform-api
-          tag-selection: untagged
-          cut-off: 1w
+          package: booking-platform-api
+          delete-untagged: true
+          older-than: 7 days
           dry-run: ${{ inputs.dry-run || false }}
